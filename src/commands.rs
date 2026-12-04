@@ -3,21 +3,23 @@ use std::collections::HashMap;
 pub struct Command {
     pub example: String,
     pub description: String,
-    pub args_num: i8,
-    pub func: fn(&String, &[String]) -> Result<(), String>,
+    pub args_num: usize,
+    pub func: fn(&Command, &[String]) -> Result<(), String>,
 }
 
+#[allow(unused)]
 impl Command {
-    fn print_help(&self) {
-        println!("use: {}", self.example);
-    }
-
     fn print_description(&self) {
         println!("description: {}", self.description);
     }
+
+    fn print_help(&self) {
+        println!("use: {}", self.example);
+    }
 }
 
-pub type Commands = HashMap<String, Command>;
+pub type Commands = HashMap<&'static str, Command>;
+
 
 // init_commands apenas devolve o hashmap com todos os comandos
 // existentes, servindo como fonte de verdade
@@ -25,7 +27,7 @@ pub fn init_commands() -> Commands {
     let mut commands: Commands = HashMap::new();
 
     commands.insert(
-        String::from("add"),
+        "add",
         Command {
             example: String::from("add <name> <URL> \n\nadd foo http://x.com"),
             description: String::from("add a rss feed to the database"),
@@ -43,7 +45,7 @@ pub fn execute(args: &[String]) -> Result<(), String> {
         return Err(String::from("error: insufficient args"))
     } 
 
-    let command_name = &args[0];
+    let command_name: &str = &args[0];
 
     let commands = init_commands();
 
@@ -51,7 +53,7 @@ pub fn execute(args: &[String]) -> Result<(), String> {
 
     match command {
         Some(c) => {
-            let result = (c.func)(&command_name, &args[1..]);
+            let result = (c.func)(&c, &args[1..]);
 
             match result {
                 Ok(()) => (),
@@ -67,10 +69,9 @@ pub fn execute(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn add_run(command_name: &String, args: &[String]) -> Result<(), String> {
-    println!("executing command: {}", command_name); 
+fn add_run(command: &Command, args: &[String]) -> Result<(), String> {
 
-    if args.len() != 2 {
+    if args.len() != command.args_num {
         Err(String::from("insufficient args"))
     } else {
         Ok(())
