@@ -5,4 +5,3 @@ edition = "2024"
 
 [dependencies]
 rusqlite = "0.43.0"
-serde = { version = "1.0.229", features = ["derive"] }
