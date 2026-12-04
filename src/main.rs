@@ -1,4 +1,6 @@
 mod commands;
+mod sql;
+mod rss;
 
 use commands::execute;
 use std::env;
@@ -19,7 +21,10 @@ fn main() {
     match result {
 
         Ok(()) => (),
-        Err(e) => eprintln!("{}", e),
+        Err(e) => {
+            eprintln!("{}", e);
+            process::exit(1);
+        }
     }
 
     process::exit(0);
